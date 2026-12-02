@@ -6,4 +6,4 @@
 - 예외: 인라인 `allow` 주석은 없다. 꼭 필요하면 `config.json` 의 `exceptions` 에 `path` + `pattern`(또는 `lines`) + `reason` + `expires` 를 적는다. 만료일이 지나면 검사가 실패한다.
 - 로컬 실행(PR 레포 루트에서): `node <이 폴더>/check.mjs --base origin/main`
 - 검사기 시험: `node --test no-comments/no-comments.test.mjs`
-- 이 폴더를 고치면 위 시험을 통과시킨 결과를 PR 본문에 적는다(이 레포는 공개라 자체 CI 가 없다).
+- 이 폴더를 고치면 위 시험을 통과시킨 결과를 PR 본문에 적고, 머지한 뒤 ruleset 의 SHA 를 갱신해야 조직에 반영된다(루트 README 참고).

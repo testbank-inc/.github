@@ -1,14 +1,13 @@
-name: no-comments
+name: no-comments-required
 
 on:
-  workflow_call:
-    inputs:
-      central_ref:
-        description: 검사기를 가져올 testbank-inc/.github 의 ref
-        type: string
-        default: main
+  pull_request:
 
 permissions: {}
+
+concurrency:
+  group: no-comments-required-${{ github.repository }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -28,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: testbank-inc/.github
-          ref: ${{ inputs.central_ref }}
+          ref: ${{ github.workflow_sha }}
           path: .no-comments-central
           fetch-depth: 1
           persist-credentials: false

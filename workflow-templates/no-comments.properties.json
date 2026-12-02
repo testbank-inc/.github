@@ -1,7 +1,0 @@
-{
-  "name": "새 주석 금지",
-  "description": "새로 추가된 줄의 주석을 막는 조직 공통 검사. 모든 레포 기본 브랜치의 PR 에 필수다.",
-  "iconName": "octicon-checklist",
-  "categories": ["Code Review"],
-  "filePatterns": []
-}
