@@ -1,0 +1,301 @@
+{
+  "description": "조직 기본 설정 — 새로 추가된 줄의 주석을 막는 검사기. 레포에 scripts/no-comments/config.json 이 있으면 그 설정이 이 기본 설정을 대신한다. 허용 목록은 동작에 필요한 표시만 담고, 예외(exceptions)는 경로·줄 패턴 또는 줄 범위·이유·만료일을 적으며 만료되면 검사가 실패한다.",
+  "allow": [
+    {
+      "id": "shebang",
+      "reason": "실행 파일 지정 — 지우면 스크립트가 실행되지 않는다",
+      "regex": "^#!",
+      "maxLine": 1
+    },
+    {
+      "id": "py-coding",
+      "reason": "파이썬 소스 인코딩 선언",
+      "regex": "^#.*coding[:=]\\s*[-\\w.]+",
+      "langs": [
+        "py"
+      ],
+      "maxLine": 2
+    },
+    {
+      "id": "lint-directive",
+      "reason": "eslint·stylelint·tslint 지시 — 규칙 끄기·전역 선언은 동작이다",
+      "regex": "^(?://|/\\*+)\\s*(?:(?:es|style|ts|ox)lint(?:-[a-z-]+)?\\b|globals?\\s|exported\\s)"
+    },
+    {
+      "id": "ts-directive",
+      "reason": "TypeScript 검사 지시(@ts-expect-error·@ts-ignore·@ts-nocheck·@ts-check)",
+      "regex": "^(?://|/\\*+)\\s*@ts-(?:expect-error|ignore|nocheck|check)\\b"
+    },
+    {
+      "id": "triple-slash",
+      "reason": "TypeScript 삼중 슬래시 지시(/// <reference …>)",
+      "regex": "^///\\s*<(?:reference|amd-module|amd-dependency)\\b"
+    },
+    {
+      "id": "tool-pragma",
+      "reason": "도구가 읽는 소스 표시(@vitest-environment·@jsx·@refresh·@flow·@license·@preserve)",
+      "regex": "^(?://|/\\*+)\\s*@(?:vitest-environment|jest-environment|jsx(?:ImportSource|Runtime|Frag)?|refresh|flow|noflow|license|preserve|vite-ignore)\\b"
+    },
+    {
+      "id": "format-ignore",
+      "reason": "포매터 제외 표시(prettier-ignore·biome-ignore·dprint-ignore·@formatter)",
+      "regex": "^(?://|/\\*+|#|<!--)\\s*(?:prettier-ignore|biome-ignore|dprint-ignore|@formatter:(?:on|off))"
+    },
+    {
+      "id": "coverage-ignore",
+      "reason": "커버리지 제외 표시(istanbul·c8·v8 ignore)",
+      "regex": "^(?://|/\\*+)\\s*(?:istanbul|c8|v8)\\s+ignore\\b"
+    },
+    {
+      "id": "bundler-magic",
+      "reason": "번들러가 읽는 표시(/*#__PURE__*/·webpackChunkName 등·@vite-ignore)",
+      "regex": "^/\\*\\s*(?:#__(?:PURE|NO_SIDE_EFFECTS|INLINE|NOINLINE)__|@__(?:PURE|NO_SIDE_EFFECTS)__|webpack[A-Za-z]+:|@?vite-ignore)"
+    },
+    {
+      "id": "test-rules-guard",
+      "reason": "시험 규칙 문서가 요구하는 가드 표시(// test-rules: guard — …)",
+      "regex": "test-rules:\\s*guard\\b"
+    },
+    {
+      "id": "py-tool",
+      "reason": "파이썬 도구 지시(# type:·# noqa·# pragma·# pylint:·# fmt:·# isort:·# ruff:·# mypy:·# pyright:)",
+      "regex": "^#\\s*(?:type:|noqa\\b|pragma\\b|pylint:|fmt:|isort:|ruff:|mypy:|pyright:|pyre-|flake8:|yapf:|autopep8:)",
+      "langs": [
+        "py"
+      ]
+    },
+    {
+      "id": "swift-tool",
+      "reason": "Swift 도구 지시(swiftlint:·swiftformat:·swift-format-ignore·sourcery:·periphery:·swift-tools-version)",
+      "regex": "^//\\s*(?:swiftlint:|swiftformat:|swift-format-|sourcery:|periphery:|swift-tools-version\\b)",
+      "langs": [
+        "swift"
+      ]
+    },
+    {
+      "id": "kotlin-tool",
+      "reason": "Kotlin·Java 도구 지시(ktlint-disable·noinspection·detekt:·CHECKSTYLE:)",
+      "regex": "^(?://|/\\*)\\s*(?:ktlint-(?:disable|enable)|noinspection\\b|detekt:|CHECKSTYLE:|checkstyle:|spotless:)",
+      "langs": [
+        "kotlin",
+        "c",
+        "java"
+      ]
+    },
+    {
+      "id": "go-directive",
+      "reason": "Go 컴파일러 지시(//go:·// +build·//line·//export)",
+      "regex": "^//(?:go:|line\\s|export\\s)|^//\\s*\\+build\\b",
+      "langs": [
+        "go"
+      ]
+    },
+    {
+      "id": "action-version",
+      "reason": "Dependabot 이 읽는 액션 SHA 뒤 버전 표시(# v1.2.3)",
+      "regex": "^#\\s*(?:tag=)?v?\\d+(?:\\.\\d+){0,3}[-+.\\w]*$",
+      "langs": [
+        "yaml"
+      ]
+    },
+    {
+      "id": "ratchet-pin",
+      "reason": "ratchet 핀 표시",
+      "regex": "^#\\s*ratchet:\\S+",
+      "langs": [
+        "yaml"
+      ]
+    },
+    {
+      "id": "scanner-suppress",
+      "reason": "보안·린트 스캐너 예외 표시(zizmor·shellcheck·gitleaks:allow·nosemgrep·nosec·NOSONAR·codeql·hadolint·yamllint·cspell)",
+      "regex": "^(?:#|//|/\\*+|--|<!--)\\s*(?:zizmor:|shellcheck\\s|shfmt:|gitleaks:allow|pragma:\\s*allowlist|nosemgrep|nosec\\b|NOSONAR|codeql\\[|lgtm\\[|trufflehog:ignore|hadolint\\s|yamllint\\s|taplo:|sqlfluff:|cspell:|c?spell-?checker:)"
+    },
+    {
+      "id": "dockerfile-directive",
+      "reason": "Dockerfile 파서 지시(# syntax=·# escape=·# check=)",
+      "regex": "^#\\s*(?:syntax|escape|check)\\s*=",
+      "langs": [
+        "dockerfile"
+      ]
+    },
+    {
+      "id": "license-header",
+      "reason": "라이선스 헤더(/*!·SPDX-License-Identifier·@license·@preserve)",
+      "regex": "^/\\*!|^(?://|#|/\\*+|--|<!--)\\s*(?:SPDX-License-Identifier:|@license\\b|@preserve\\b)"
+    },
+    {
+      "id": "copyright-header",
+      "reason": "파일 맨 위 저작권 표시",
+      "regex": "^(?://|#|/\\*+)\\s*Copyright\\b",
+      "maxLine": 5
+    },
+    {
+      "id": "schema-hint",
+      "reason": "편집기 스키마 연결(# yaml-language-server:·#:schema)",
+      "regex": "^#\\s*(?:yaml-language-server:|:schema\\b)"
+    },
+    {
+      "id": "sql-hint",
+      "reason": "MySQL 조건부 실행·옵티마이저 힌트(/*! … */·/*+ … */)",
+      "regex": "^/\\*[!+]",
+      "langs": [
+        "sql"
+      ]
+    },
+    {
+      "id": "html-conditional",
+      "reason": "HTML 조건부 주석(<!--[if …]>)",
+      "regex": "^<!--\\[if\\b",
+      "langs": [
+        "html"
+      ]
+    },
+    {
+      "id": "source-map-url",
+      "reason": "소스맵 연결(//# sourceMappingURL=·sourceURL=) — 브라우저·도구가 읽는다",
+      "regex": "^(?://|/\\*)[#@]\\s*source(?:Mapping)?URL="
+    },
+    {
+      "id": "doc-parsed-tag",
+      "reason": "문서 주석을 읽어 동작하는 도구의 태그(swagger-jsdoc·AngularJS 주입)",
+      "regex": "@(?:swagger|openapi|ngInject)\\b",
+      "langs": [
+        "ts",
+        "tsx",
+        "js"
+      ]
+    },
+    {
+      "id": "rust-doctest",
+      "reason": "Rust 문서 주석 안의 코드 블록은 cargo test --doc 이 시험으로 돌린다",
+      "regex": "^(?:///|//!|/\\*[*!])[\\s\\S]*\\x60{3}",
+      "langs": [
+        "rust"
+      ]
+    },
+    {
+      "id": "sql-tool",
+      "reason": "SQL 도구가 주석으로 쿼리 이름·방향을 읽는다(sqlc·aiosql·goose·dbmate·migrate)",
+      "regex": "^--\\s*(?:name:|\\+goose|\\+migrate|\\+micrate|migrate:)",
+      "langs": [
+        "sql"
+      ]
+    },
+    {
+      "id": "html-ssi",
+      "reason": "서버 사이드 include(<!--#include -->)",
+      "regex": "^<!--#",
+      "langs": [
+        "html"
+      ]
+    }
+  ],
+  "exceptions": [],
+  "exclude": [
+    {
+      "glob": "**/node_modules/**",
+      "reason": "서드파티 설치물"
+    },
+    {
+      "glob": "**/dist/**",
+      "reason": "빌드 산출물"
+    },
+    {
+      "glob": "**/build/**",
+      "reason": "빌드 산출물"
+    },
+    {
+      "glob": "**/.next/**",
+      "reason": "빌드 산출물"
+    },
+    {
+      "glob": "**/coverage/**",
+      "reason": "시험 산출물"
+    },
+    {
+      "glob": "**/vendor/**",
+      "reason": "서드파티 복사본"
+    },
+    {
+      "glob": "**/vendored/**",
+      "reason": "서드파티 복사본"
+    },
+    {
+      "glob": "**/third_party/**",
+      "reason": "서드파티 복사본"
+    },
+    {
+      "glob": "**/Pods/**",
+      "reason": "서드파티 설치물"
+    },
+    {
+      "glob": "**/DerivedData/**",
+      "reason": "빌드 산출물"
+    },
+    {
+      "glob": "**/.build/**",
+      "reason": "빌드 산출물"
+    },
+    {
+      "glob": "**/target/**",
+      "reason": "빌드 산출물"
+    },
+    {
+      "glob": "**/generated/**",
+      "reason": "생성물"
+    },
+    {
+      "glob": "**/__generated__/**",
+      "reason": "생성물"
+    },
+    {
+      "glob": "**/*.generated.*",
+      "reason": "생성물"
+    },
+    {
+      "glob": "**/*.min.js",
+      "reason": "압축 산출물"
+    },
+    {
+      "glob": "**/*.min.css",
+      "reason": "압축 산출물"
+    },
+    {
+      "glob": "**/next-env.d.ts",
+      "reason": "Next.js 가 매번 다시 쓰는 파일"
+    },
+    {
+      "glob": "**/migrations/**",
+      "reason": "DB 마이그레이션 — 체크섬이 바뀌면 배포가 깨질 수 있다"
+    },
+    {
+      "glob": "**/fixtures/**",
+      "reason": "시험 입력 자료 — 내용이 곧 시험 기대값이다"
+    },
+    {
+      "glob": "**/__snapshots__/**",
+      "reason": "시험 스냅샷"
+    },
+    {
+      "glob": "**/testdata/**",
+      "reason": "시험 입력 자료"
+    },
+    {
+      "glob": "**/*.xcassets/**",
+      "reason": "앱 자산"
+    },
+    {
+      "glob": "pnpm-lock.yaml",
+      "reason": "잠금 파일"
+    },
+    {
+      "glob": "**/*.lock",
+      "reason": "잠금 파일"
+    },
+    {
+      "glob": "**/*.prisma",
+      "reason": "Prisma 스키마 — `///` 문서 주석을 생성기(zod-prisma-types 등)가 읽는다"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+name: no-comments-required
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: no-comments-required-${{ github.repository }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: 새 주석 금지
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_ROUTES || '{}')['light'].labels || fromJSON('["self-hosted","tb-light"]') }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: PR 레포 체크아웃
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: 중앙 검사기 체크아웃
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: testbank-inc/.github
+          ref: ${{ github.workflow_sha }}
+          path: .no-comments-central
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: 새로 추가된 줄의 주석 검사
+        run: |
+          config=.no-comments-central/no-comments/config.json
+          if [ -f scripts/no-comments/config.json ]; then
+            config=scripts/no-comments/config.json
+          fi
+          echo "설정: $config"
+          node .no-comments-central/no-comments/check.mjs --base HEAD^1 --rev HEAD --config "$config"
