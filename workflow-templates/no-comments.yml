@@ -1,0 +1,17 @@
+name: no-comments
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: no-comments-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  no-comments:
+    name: 새 주석 금지
+    permissions:
+      contents: read
+    uses: testbank-inc/.github/.github/workflows/no-comments.yml@main
